@@ -78,6 +78,8 @@ import HiAnimeLoader from "../components/HiAnimeLoader";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { isAndroid } from "../android/bridge";
+import { isWeb, usesMobileUi } from "../utils/platform";
+import { WebProviderPlayer } from "../web/WebPlayer";
 import { AndroidPlayerButton } from "../android/AndroidMedia";
 
 export default function MoviePage({
@@ -152,7 +154,7 @@ export default function MoviePage({
   const srcId = useSourceId(playerSource, "movie", item.id, apiKey);
   // Re-show the loading overlay once a resolved IMDb id swaps in the real URL
   useEffect(() => {
-    if (!isAndroid && srcId.id && playing) setWebviewLoading(true);
+    if (!usesMobileUi && srcId.id && playing) setWebviewLoading(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [srcId.id]);
   const [playerFullscreen, setPlayerFullscreen] = useState(false);
@@ -345,7 +347,7 @@ export default function MoviePage({
     resolvingUrlRef.current = false;
     setResolvingUrl(false);
     setResolveError(null);
-    if (!isAndroid) setWebviewLoading(true);
+    if (!usesMobileUi) setWebviewLoading(true);
   }, [item.id, playerSource, dubMode]);
 
   // Fetch AniList data + auto-set source for anime/non-anime
@@ -523,7 +525,7 @@ export default function MoviePage({
 
   useEffect(() => {
     if (!playing) return;
-    if (isAndroid) playerWrapRef.current?.scrollIntoView({ block: "start" });
+    if (usesMobileUi) playerWrapRef.current?.scrollIntoView({ block: "start" });
     else setWebviewLoading(true);
   }, [playing]);
 
@@ -995,7 +997,7 @@ export default function MoviePage({
             ref={playerWrapRef}
           >
             {/* Universal source-loading overlay, shown instantly on every source/item switch */}
-            {!isAndroid && webviewLoading && !resolveError && (
+            {!usesMobileUi && webviewLoading && !resolveError && (
               <div
                 style={{
                   position: "absolute",
@@ -1127,7 +1129,7 @@ export default function MoviePage({
                 </button>
               </div>
             )}
-            {isAndroid ? (
+            {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} /> : isAndroid ? (
               <AndroidPlayerButton url={playerDirectUrl} title={title} playRequest={playRequest}
                 progressKey={progressKey} saveProgress={saveProgress} sourceId={playerSource}
                 getServerUrl={getPlayerUrl} onSourceChange={setPlayerSource} />

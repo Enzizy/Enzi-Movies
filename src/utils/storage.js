@@ -1,3 +1,5 @@
+import { isWeb } from "./platform";
+
 // localStorage-based persistence (works in both Vite dev and prod)
 
 const PREFIX = "streambert_";
@@ -157,10 +159,10 @@ export function formatBytes(bytes) {
 }
 
 // ── Secure storage for sensitive keys ────────────────────────────────────────
-// Uses Electron safeStorage (OS keychain / DPAPI / libsecret).
-// All methods are async. Non-Electron environments silently fall back to no-op.
+// Native builds use their secure bridge. The web build stores a user-entered
+// TMDB read token in the browser's storage for this origin.
 //
-// Sensitive keys managed here (NOT stored in localStorage):
+// Keys managed here:
 //   "apikey"      - TMDB API key
 //   "subdlApiKey" - SubDL API key
 //   "wyzieApiKey" - Wyzie API key
@@ -171,12 +173,18 @@ const _isElectronSecure =
 export const secureStorage = {
   /** Read an encrypted value. Returns null if not set. */
   async get(key) {
+    if (isWeb && key === "apikey") return localStorage.getItem(PREFIX + "webTmdbToken");
     if (!_isElectronSecure) return null;
     return window.electron.secureGet(key);
   },
 
   /** Write an encrypted value. Pass null/empty to delete. */
   async set(key, value) {
+    if (isWeb && key === "apikey") {
+      if (value) localStorage.setItem(PREFIX + "webTmdbToken", value);
+      else localStorage.removeItem(PREFIX + "webTmdbToken");
+      return;
+    }
     if (!_isElectronSecure) return;
     return window.electron.secureSet(key, value ?? "");
   },

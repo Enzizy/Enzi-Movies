@@ -22,6 +22,7 @@ import { collectBackupData } from "./utils/backup";
 import { tmdbFetch, tmdbRequest, setApiErrorHandlers, imgUrl } from "./utils/api";
 import { isAndroid } from "./android/bridge";
 import { AndroidMedia, AndroidSettings } from "./android/AndroidMedia";
+import { isWeb, usesMobileUi } from "./utils/platform";
 import { clearAppCaches } from "./utils/storage";
 import {
   readDiscordRpcSettings,
@@ -45,17 +46,20 @@ const TVPage = lazy(() => import("./pages/TVPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const DownloadsPage = lazy(() => import("./pages/DownloadsPage"));
+const WebMedia = lazy(() => import("./web/WebMedia"));
 import {
   checkForUpdatesWithFallback,
   DEFAULT_UPDATE_SOURCE,
 } from "./utils/updates";
+
+const skipSetupKey = isWeb ? "webSkipSetup" : "androidSkipSetup";
 
 export default function App() {
   const { t } = useTranslation();
   // apiKey loaded async from secure storage (OS keychain)
   const [apiKey, setApiKey] = useState(null);
   const [apiKeyLoaded, setApiKeyLoaded] = useState(false);
-  const [skipped, setSkipped] = useState(() => isAndroid && storage.get("androidSkipSetup") === true);
+  const [skipped, setSkipped] = useState(() => usesMobileUi && storage.get(skipSetupKey) === true);
   const [apiKeyStatus, setApiKeyStatus] = useState("checking"); // 'checking' | 'ok' | 'invalid_token' | 'unreachable'
   const [page, setPage] = useState(() => skipped ? "downloads" : storage.get("startPage") || "home");
   const [selected, setSelected] = useState(null);
@@ -803,13 +807,13 @@ export default function App() {
 
   const saveApiKey = useCallback(async (key) => {
     await secureStorage.set("apikey", key);
-    if (isAndroid) storage.remove("androidSkipSetup");
+    if (usesMobileUi) storage.remove(skipSetupKey);
     setApiKey(key);
   }, []);
 
   const changeApiKey = useCallback(() => {
-    secureStorage.set("apikey", "");
-    if (isAndroid) storage.remove("androidSkipSetup");
+    void secureStorage.set("apikey", "").catch(console.warn);
+    if (usesMobileUi) storage.remove(skipSetupKey);
     setApiKey(null);
     setApiKeyLoaded(true);
     setSkipped(false);
@@ -1014,8 +1018,8 @@ export default function App() {
   if (!apiKey && !skipped)
     return <SetupScreen onSave={saveApiKey} onSkip={() => {
       setSkipped(true);
-      if (isAndroid) {
-        storage.set("androidSkipSetup", true);
+      if (usesMobileUi) {
+        storage.set(skipSetupKey, true);
         setPage("downloads");
       }
     }} />;
@@ -1153,7 +1157,7 @@ export default function App() {
                 onRemoveHistory={removeHistory}
               />
             )}
-            {page === "settings" && (isAndroid ? (
+            {page === "settings" && (usesMobileUi ? (
               <AndroidSettings apiKey={apiKey} onChangeApiKey={changeApiKey} />
             ) : (
               <SettingsPage
@@ -1162,7 +1166,7 @@ export default function App() {
                 initialSection={selected?.section}
               />
             ))}
-            {page === "downloads" && (isAndroid ? <AndroidMedia /> : (
+            {page === "downloads" && (isWeb ? <WebMedia /> : isAndroid ? <AndroidMedia /> : (
               <DownloadsPage
                 downloads={downloads}
                 onDeleteDownload={handleDeleteDownload}

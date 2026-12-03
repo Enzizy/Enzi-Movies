@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { imgUrl } from "../utils/api";
 import { useSeasonalEvent } from "../components/seasonalEvents.jsx";
-import { isAndroid } from "../android/bridge";
+import { usesMobileUi } from "../utils/platform";
 import { appName } from "../utils/branding";
 import {
   AppLogo,
@@ -115,10 +115,10 @@ export default function Sidebar({
       </div>
 
       {canGoBack && (
-        <SideBtn onClick={onBack} icon={<BackIcon />} label={isAndroid ? "Back" : "Back (Ctrl+Z)"} />
+        <SideBtn onClick={onBack} icon={<BackIcon />} label={usesMobileUi ? "Back" : "Back (Ctrl+Z)"} />
       )}
 
-      <SideBtn onClick={onSearch} icon={<SearchIcon />} label={isAndroid ? "Search" : "Search  (⌘F)"} />
+      <SideBtn onClick={onSearch} icon={<SearchIcon />} label={usesMobileUi ? "Search" : "Search  (⌘F)"} />
       <SideBtn
         active={page === "home"}
         onClick={() => onNavigate("home")}
@@ -219,7 +219,7 @@ export default function Sidebar({
       )}
 
       <div className="sidebar-bottom">
-        {!isAndroid && <SideBtn
+        {!usesMobileUi && <SideBtn
           onClick={onShowShortcuts}
           icon={<HelpIcon />}
           label="Help & Shortcuts (?)"
@@ -230,7 +230,7 @@ export default function Sidebar({
           icon={<SettingsIcon />}
           label="Settings"
         />
-        {!isAndroid && <button
+        {!usesMobileUi && <button
           className="sidebar-btn"
           onClick={() => window.electron?.quitApp?.()}
           title="Quit App"

@@ -1,4 +1,5 @@
 import { androidRequest, isAndroid } from "../android/bridge";
+import { isWeb, usesMobileUi } from "./platform";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const IMG_BASE = "https://image.tmdb.org/t/p";
@@ -310,7 +311,7 @@ const ALL_PLAYER_SOURCES = [
 // Sources that require a transparent webRequest intercept to load properly
 export const NEEDS_INTERCEPT = ["vidsrc", "devideosrc", "frembed", "kinohub"];
 
-export const PLAYER_SOURCES = isAndroid
+export const PLAYER_SOURCES = usesMobileUi
   ? ALL_PLAYER_SOURCES.filter(({ id, async }) => !async && !NEEDS_INTERCEPT.includes(id))
   : ALL_PLAYER_SOURCES;
 
@@ -468,7 +469,7 @@ export function fetchKinopoiskId(type, tmdbId, apiKey) {
 }
 
 export const sourceSupportsProgress = (sourceId) =>
-  PLAYER_SOURCES.find((s) => s.id === sourceId)?.supportsProgress ?? false;
+  !isWeb && (PLAYER_SOURCES.find((s) => s.id === sourceId)?.supportsProgress ?? false);
 
 export const sourceProgressViaFrames = (sourceId) =>
   PLAYER_SOURCES.find((s) => s.id === sourceId)?.progressViaFrames ?? false;

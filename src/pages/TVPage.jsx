@@ -10,6 +10,8 @@ import {
 import { useTranslation, Trans } from "react-i18next";
 import i18n from "../i18n";
 import { isAndroid } from "../android/bridge";
+import { isWeb, usesMobileUi } from "../utils/platform";
+import { WebProviderPlayer } from "../web/WebPlayer";
 import { AndroidPlayerButton } from "../android/AndroidMedia";
 import {
   EPISODE_GROUP_IDS,
@@ -491,7 +493,7 @@ export default function TVPage({
   const srcId = useSourceId(playerSource, "tv", item.id, apiKey);
   // Re-show the loading overlay once a resolved IMDb id swaps in the real URL
   useEffect(() => {
-    if (!isAndroid && srcId.id && playing) setWebviewLoading(true);
+    if (!usesMobileUi && srcId.id && playing) setWebviewLoading(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [srcId.id]);
   const [playerFullscreen, setPlayerFullscreen] = useState(false);
@@ -715,7 +717,7 @@ export default function TVPage({
     resolvingUrlRef.current = false;
     setResolvingUrl(false);
     setResolveError(null);
-    if (!isAndroid) setWebviewLoading(true);
+    if (!usesMobileUi) setWebviewLoading(true);
   }, [
     item.id,
     selectedEp?.episode_number,
@@ -1251,7 +1253,7 @@ export default function TVPage({
   // Show loader instantly when playback starts
   useEffect(() => {
     if (!playing) return;
-    if (isAndroid) playerWrapRef.current?.scrollIntoView({ block: "start" });
+    if (usesMobileUi) playerWrapRef.current?.scrollIntoView({ block: "start" });
     else setWebviewLoading(true);
   }, [playing]);
 
@@ -1925,7 +1927,7 @@ export default function TVPage({
                 ref={playerWrapRef}
               >
                 {/* Universal source-loading overlay, shown instantly on every source/episode switch */}
-                {!isAndroid && webviewLoading && !resolveError && (
+                {!usesMobileUi && webviewLoading && !resolveError && (
                   <div
                     style={{
                       position: "absolute",
@@ -2237,7 +2239,7 @@ export default function TVPage({
                     </div>
                   </div>
                 )}
-                {isAndroid ? (
+                {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} /> : isAndroid ? (
                   <AndroidPlayerButton url={playerDirectUrl} title={title} playRequest={playRequest}
                     progressKey={currentProgressKey} saveProgress={saveProgress} sourceId={playerSource}
                     getServerUrl={getPlayerUrl} onSourceChange={setPlayerSource} />

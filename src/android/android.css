@@ -1,12 +1,12 @@
-[data-platform="android"] .android-panel {
+:is([data-platform="android"], [data-platform="web"]) .android-panel {
   max-width: 760px;
   padding: 24px;
   margin: 0 auto;
 }
 
-[data-platform="android"] .android-panel h1 { font-size: 32px; margin: 0 0 20px; }
-[data-platform="android"] .android-panel h2 { font-size: 18px; margin: 12px 0; }
-[data-platform="android"] .android-panel > p { color: var(--text2); }
+:is([data-platform="android"], [data-platform="web"]) .android-panel h1 { font-size: 32px; margin: 0 0 20px; }
+:is([data-platform="android"], [data-platform="web"]) .android-panel h2 { font-size: 18px; margin: 12px 0; }
+:is([data-platform="android"], [data-platform="web"]) .android-panel > p { color: var(--text2); }
 
 .android-card {
   display: grid;
@@ -56,19 +56,19 @@
   padding: 16px;
   background: radial-gradient(ellipse at center, #251518, #080808);
 }
-[data-platform="android"] .player-wrap .player-overlay-group,
-[data-platform="android"] .player-wrap .player-overlay-group .player-overlay-btn {
+:is([data-platform="android"], [data-platform="web"]) .player-wrap .player-overlay-group,
+:is([data-platform="android"], [data-platform="web"]) .player-wrap .player-overlay-group .player-overlay-btn {
   opacity: 1;
   pointer-events: auto;
 }
-[data-platform="android"] .player-overlay-btn { min-height: 44px; }
-[data-platform="android"] .desktop-player-action { display: none; }
-[data-platform="android"] .sidebar .tooltip { display: none; }
-[data-platform="android"] .source-dropdown { max-height: 48dvh; overflow-y: auto; }
-[data-platform="android"] .apikey-box button { min-height: 44px; }
+:is([data-platform="android"], [data-platform="web"]) .player-overlay-btn { min-height: 44px; }
+:is([data-platform="android"], [data-platform="web"]) .desktop-player-action { display: none; }
+:is([data-platform="android"], [data-platform="web"]) .sidebar .tooltip { display: none; }
+:is([data-platform="android"], [data-platform="web"]) .source-dropdown { max-height: 48dvh; overflow-y: auto; }
+:is([data-platform="android"], [data-platform="web"]) .apikey-box button { min-height: 44px; }
 
 @media (max-width: 720px) {
-  [data-platform="android"] .sidebar {
+  :is([data-platform="android"], [data-platform="web"]) .sidebar {
     width: 100%;
     height: 58px;
     inset: auto 0 0;
@@ -80,22 +80,22 @@
     border-top: 1px solid #292929;
     padding: 0 4px;
   }
-  [data-platform="android"] .sidebar-bottom { display: contents; }
-  [data-platform="android"] .sidebar-logo,
-  [data-platform="android"] .sidebar-saved,
-  [data-platform="android"] .sidebar-sep { display: none; }
-  [data-platform="android"] .sidebar-btn { width: 46px; height: 46px; margin: 0; }
-  [data-platform="android"] .main { margin: 0; padding-bottom: 58px; height: 100dvh; }
-  [data-platform="android"] .section-title { margin-left: 0; font-size: 21px; }
-  [data-platform="android"] .detail-hero { padding: 24px 16px; }
-  [data-platform="android"] .detail-content { flex-wrap: wrap; gap: 16px; }
-  [data-platform="android"] .detail-poster { width: 110px; }
-  [data-platform="android"] .detail-info { min-width: min(100%, 235px); }
-  [data-platform="android"] .detail-title { font-size: clamp(30px, 8vw, 46px); }
-  [data-platform="android"] .detail-overview { font-size: 14px; }
-  [data-platform="android"] .detail-actions { flex-wrap: wrap; }
-  [data-platform="android"] .apikey-box { width: min(100% - 24px, 520px); padding: 20px; }
-  [data-platform="android"] .apikey-modal { overflow: auto; align-items: safe center; }
-  [data-platform="android"] .search-modal { width: min(100% - 20px, 640px); }
-  [data-platform="android"] .android-panel { padding: 20px 16px; }
+  :is([data-platform="android"], [data-platform="web"]) .sidebar-bottom { display: contents; }
+  :is([data-platform="android"], [data-platform="web"]) .sidebar-logo,
+  :is([data-platform="android"], [data-platform="web"]) .sidebar-saved,
+  :is([data-platform="android"], [data-platform="web"]) .sidebar-sep { display: none; }
+  :is([data-platform="android"], [data-platform="web"]) .sidebar-btn { width: 46px; height: 46px; margin: 0; }
+  :is([data-platform="android"], [data-platform="web"]) .main { margin: 0; padding-bottom: 58px; height: 100dvh; }
+  :is([data-platform="android"], [data-platform="web"]) .section-title { margin-left: 0; font-size: 21px; }
+  :is([data-platform="android"], [data-platform="web"]) .detail-hero { padding: 24px 16px; }
+  :is([data-platform="android"], [data-platform="web"]) .detail-content { flex-wrap: wrap; gap: 16px; }
+  :is([data-platform="android"], [data-platform="web"]) .detail-poster { width: 110px; }
+  :is([data-platform="android"], [data-platform="web"]) .detail-info { min-width: min(100%, 235px); }
+  :is([data-platform="android"], [data-platform="web"]) .detail-title { font-size: clamp(30px, 8vw, 46px); }
+  :is([data-platform="android"], [data-platform="web"]) .detail-overview { font-size: 14px; }
+  :is([data-platform="android"], [data-platform="web"]) .detail-actions { flex-wrap: wrap; }
+  :is([data-platform="android"], [data-platform="web"]) .apikey-box { width: min(100% - 24px, 520px); padding: 20px; }
+  :is([data-platform="android"], [data-platform="web"]) .apikey-modal { overflow: auto; align-items: safe center; }
+  :is([data-platform="android"], [data-platform="web"]) .search-modal { width: min(100% - 20px, 640px); }
+  :is([data-platform="android"], [data-platform="web"]) .android-panel { padding: 20px 16px; }
 }

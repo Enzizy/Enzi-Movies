@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { AppLogo, PlayIcon } from "./Icons";
 import { tmdbRequest } from "../utils/api";
-import { isAndroid } from "../android/bridge";
+import { usesMobileUi } from "../utils/platform";
 import { appName } from "../utils/branding";
 
 async function validateToken(token) {
@@ -71,7 +71,10 @@ function ExternalLink({ href, className, children }) {
     <a
       className={className}
       href={href}
+      target="_blank"
+      rel="noopener noreferrer"
       onClick={(e) => {
+        if (!window.electron?.openExternal) return;
         e.preventDefault();
         window.electron.openExternal(href);
       }}
@@ -89,7 +92,7 @@ export default function SetupScreen({ onSave, onSkip }) {
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (isAndroid) return;
+    if (usesMobileUi) return;
     const t = setTimeout(() => {
       window.focus();
       inputRef.current?.focus();
@@ -121,7 +124,7 @@ export default function SetupScreen({ onSave, onSkip }) {
         <div className="apikey-logo">
           <AppLogo />
         </div>
-        <div className="apikey-title">{isAndroid ? appName : "STREAMBERT"}</div>
+        <div className="apikey-title">{usesMobileUi ? appName : "STREAMBERT"}</div>
         <p className="apikey-sub">
           Enter your <strong>free</strong> TMDB{" "}
           <strong>Read Access Token</strong> to get started.
@@ -147,7 +150,7 @@ export default function SetupScreen({ onSave, onSkip }) {
           className={`apikey-input${error ? " apikey-input-error" : ""}`}
           placeholder="Paste your TMDB Read Access Token (eyJ...)..."
           aria-label="TMDB Read Access Token"
-          type={isAndroid ? "password" : "text"}
+          type={usesMobileUi ? "password" : "text"}
           autoComplete="off"
           value={key}
           onChange={(e) => {
@@ -211,7 +214,7 @@ export default function SetupScreen({ onSave, onSkip }) {
             onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text2)")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text3)")}
           >
-            {isAndroid ? "Use media links or local videos" : "Skip for now"}
+            {usesMobileUi ? "Use media links or local videos" : "Skip for now"}
           </button>
         )}
       </div>
