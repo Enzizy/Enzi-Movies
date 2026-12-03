@@ -112,7 +112,7 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
 
   return (
     <div
-      className="modal-overlay"
+      className="modal-overlay search-dialog"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="search-box">
@@ -129,12 +129,13 @@ export default function SearchModal({ apiKey, onSelect, onClose, offline }) {
           {query ? (
             <button
               className="btn btn-ghost btn-icon"
+              aria-label="Clear search"
               onClick={() => setQuery("")}
             >
               <CloseIcon />
             </button>
           ) : (
-            <button className="btn btn-ghost btn-icon" onClick={onClose}>
+            <button className="btn btn-ghost btn-icon" aria-label="Close search" onClick={onClose}>
               <CloseIcon />
             </button>
           )}

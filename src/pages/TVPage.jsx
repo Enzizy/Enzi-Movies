@@ -12,6 +12,7 @@ import i18n from "../i18n";
 import { isAndroid } from "../android/bridge";
 import { isWeb, usesMobileUi } from "../utils/platform";
 import { WebProviderPlayer } from "../web/WebPlayer";
+import WebSynopsis from "../web/WebSynopsis";
 import { AndroidPlayerButton } from "../android/AndroidMedia";
 import {
   EPISODE_GROUP_IDS,
@@ -509,6 +510,7 @@ export default function TVPage({
   );
   const sourceRef = useRef(null);
   const playerWrapRef = useRef(null);
+  const episodesRef = useRef(null);
   const webviewRef = useRef(null);
   // Always-current refs for interval callbacks, avoids stale closures without restarting the interval
   const saveProgressRef = useRef(saveProgress);
@@ -1251,11 +1253,12 @@ export default function TVPage({
   }, [currentProgressKey]);
 
   // Show loader instantly when playback starts
+  const webEpisodeId = isWeb ? selectedEp?.id : null;
   useEffect(() => {
     if (!playing) return;
     if (usesMobileUi) playerWrapRef.current?.scrollIntoView({ block: "start" });
     else setWebviewLoading(true);
-  }, [playing]);
+  }, [playing, webEpisodeId]);
 
   // ── Webview memory cleanup ────────────────────────────────────────────────
   // useLayoutEffect fires synchronously BEFORE React mutates the DOM, so the
@@ -1764,6 +1767,34 @@ export default function TVPage({
     ? !!watched?.[currentProgressKey]
     : false;
 
+  function resetSelectedStream() {
+    setM3u8Url(null);
+    setInterceptedSubs([]);
+    resolvedPlayerUrlRef.current = null;
+    setResolvedPlayerUrl(null);
+    resolvingUrlRef.current = false;
+    setResolvingUrl(false);
+    setResolveError(null);
+  }
+
+  function changePlayerSource(source) {
+    setShowSourceMenu(false);
+    if (source === playerSource) return;
+    if (selectedEp) {
+      clearFailoverSource(`tv_${item.id}_s${selectedSeason}_e${selectedEp.episode_number}_${dubMode}`);
+    }
+    setPlayerSource(source);
+    storage.set(STORAGE_KEYS.PLAYER_SOURCE, source);
+    resetSelectedStream();
+  }
+
+  function toggleDubMode() {
+    const next = dubMode === "sub" ? "dub" : "sub";
+    setDubMode(next);
+    storage.set(STORAGE_KEYS.HIANIME_DUB_MODE, next);
+    resetSelectedStream();
+  }
+
   return (
     <div className="fade-in">
       {loading && (
@@ -1846,8 +1877,12 @@ export default function TVPage({
                     )}
                   </div>
                 )}
-                <p className="detail-overview">{displayOverview}</p>
+                {!isWeb && <p className="detail-overview">{displayOverview}</p>}
                 <div className="detail-actions">
+                  {isWeb && <button className="btn btn-primary"
+                    onClick={() => episodesRef.current?.scrollIntoView({ block: "start" })}>
+                    {t("tv.episodes.title")}
+                  </button>}
                   {trailerKey &&
                     (restricted ? (
                       <button
@@ -1877,17 +1912,19 @@ export default function TVPage({
                     {isSaved ? <BookmarkFillIcon /> : <BookmarkIcon />}
                     {isSaved ? t("tv.saved") : t("common.save")}
                   </button>
-                  <button className="btn btn-ghost" onClick={onBack}>
+                  <button className="btn btn-ghost detail-back" onClick={onBack}>
                     <BackIcon /> {t("tv.back")}
                   </button>
                 </div>
+                {isWeb && <WebSynopsis overview={displayOverview} />}
               </div>
             </div>
           </div>
 
           {playing && selectedEp && (
-            <div className="section">
+            <div className="section web-playback-section">
               <div
+                className="web-episode-header"
                 style={{
                   marginBottom: 12,
                   display: "flex",
@@ -1923,7 +1960,7 @@ export default function TVPage({
                 )}
               </div>
               <div
-                className={`player-wrap${playerFullscreen ? " player-wrap--fullscreen" : ""}`}
+                className={`player-wrap${isWeb ? " player-wrap--web" : ""}${playerFullscreen ? " player-wrap--fullscreen" : ""}`}
                 ref={playerWrapRef}
               >
                 {/* Universal source-loading overlay, shown instantly on every source/episode switch */}
@@ -2239,7 +2276,11 @@ export default function TVPage({
                     </div>
                   </div>
                 )}
-                {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} /> : isAndroid ? (
+                {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} sources={PLAYER_SOURCES.filter((source) => !source.movieOnly)}
+                  sourceId={playerSource} onSourceChange={changePlayerSource}
+                  language={isAnime && sourceSupportsAnime(playerSource) ? {
+                    label: t("tv.player.toggleSubDub"), value: dubMode === "sub" ? t("tv.player.sub") : t("tv.player.dub"), onToggle: toggleDubMode,
+                  } : null} /> : isAndroid ? (
                   <AndroidPlayerButton url={playerDirectUrl} title={title} playRequest={playRequest}
                     progressKey={currentProgressKey} saveProgress={saveProgress} sourceId={playerSource}
                     getServerUrl={getPlayerUrl} onSourceChange={setPlayerSource} />
@@ -2282,7 +2323,7 @@ export default function TVPage({
                   tabIndex={-1}
                 />}
                 {/* Left-side overlay button group, flex row, no fixed px offsets */}
-                <div className="player-overlay-group">
+                {!isWeb && <div className="player-overlay-group">
                   <button
                     ref={sourceRef}
                     className="player-overlay-btn"
@@ -2303,18 +2344,7 @@ export default function TVPage({
                     (isAnime && sourceSupportsAnime(playerSource))) && (
                     <button
                       className="player-overlay-btn"
-                      onClick={() => {
-                        const next = dubMode === "sub" ? "dub" : "sub";
-                        setDubMode(next);
-                        storage.set(STORAGE_KEYS.HIANIME_DUB_MODE, next);
-                        setM3u8Url(null);
-                        setInterceptedSubs([]);
-                        resolvedPlayerUrlRef.current = null;
-                        setResolvedPlayerUrl(null);
-                        resolvingUrlRef.current = false;
-                        setResolvingUrl(false);
-                        setResolveError(null);
-                      }}
+                      onClick={toggleDubMode}
                       title={t("tv.player.toggleSubDub")}
                     >
                       {dubMode === "sub" ? t("tv.player.sub") : t("tv.player.dub")}
@@ -2364,7 +2394,7 @@ export default function TVPage({
                   >
                     <PopOutIcon />
                   </button>
-                </div>
+                </div>}
                 {showSourceMenu && menuPos && (
                   <div
                     className="source-dropdown source-dropdown--fixed"
@@ -2381,25 +2411,7 @@ export default function TVPage({
                               ? " source-dropdown__item--active"
                               : "")
                           }
-                          onClick={() => {
-                            setShowSourceMenu(false);
-                            if (src.id === playerSource) return;
-                            // Manual selection wins over auto-failover
-                            if (selectedEp) {
-                              clearFailoverSource(
-                                `tv_${item.id}_s${selectedSeason}_e${selectedEp.episode_number}_${dubMode}`,
-                              );
-                            }
-                            setPlayerSource(src.id);
-                            storage.set(STORAGE_KEYS.PLAYER_SOURCE, src.id);
-                            setM3u8Url(null);
-                            setInterceptedSubs([]);
-                            resolvedPlayerUrlRef.current = null;
-                            setResolvedPlayerUrl(null);
-                            resolvingUrlRef.current = false;
-                            setResolvingUrl(false);
-                            setResolveError(null);
-                          }}
+                          onClick={() => changePlayerSource(src.id)}
                         >
                           <span>{src.label}</span>
                           {src.tag && (
@@ -2605,7 +2617,7 @@ export default function TVPage({
             </div>
           )}
 
-          <div className="section">
+          <div className="section web-episodes-section" ref={episodesRef}>
             <div className="section-title">{t("tv.episodes.title")}</div>
             {seasons.length > 0 && (
               <div className="season-selector">
@@ -2824,6 +2836,7 @@ const EpisodeCard = memo(function EpisodeCard({
           />
         ) : (
           <div
+            className="episode-thumb-placeholder"
             style={{
               width: "100%",
               height: "100%",

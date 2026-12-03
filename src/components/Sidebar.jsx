@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { imgUrl } from "../utils/api";
 import { useSeasonalEvent } from "../components/seasonalEvents.jsx";
-import { usesMobileUi } from "../utils/platform";
+import { isWeb, usesMobileUi } from "../utils/platform";
 import { appName } from "../utils/branding";
 import {
   AppLogo,
@@ -130,12 +130,14 @@ export default function Sidebar({
         onClick={() => onNavigate("history")}
         icon={<HistoryIcon />}
         label="Library & History"
+        caption="Library"
       />
       <SideBtn
         active={page === "downloads"}
         onClick={() => onNavigate("downloads")}
         icon={<DownloadsQueueIcon />}
         label="Downloads"
+        caption="Files"
         badge={activeDownloads > 0 ? activeDownloads : null}
       />
 
@@ -244,15 +246,17 @@ export default function Sidebar({
   );
 }
 
-function SideBtn({ active, onClick, icon, label, badge }) {
+function SideBtn({ active, onClick, icon, label, caption = label, badge }) {
   return (
     <button
       className={`sidebar-btn ${active ? "active" : ""}`}
       onClick={onClick}
       aria-label={label}
+      aria-current={active ? "page" : undefined}
       style={{ position: "relative" }}
     >
       {icon}
+      {isWeb && <span className="sidebar-caption" aria-hidden="true">{caption}</span>}
       <span className="tooltip">{label}</span>
       {badge && (
         <span

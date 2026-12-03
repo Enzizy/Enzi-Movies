@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 import { storage } from "../utils/storage";
+import { isWeb } from "../utils/platform";
 
 export const DEFAULT_INVIDIOUS_BASE = "https://inv.nadeko.net";
 
@@ -59,7 +60,45 @@ const SETUP_JS = `
 })()
 `;
 
-export default function TrailerModal({ trailerKey, title, onClose }) {
+export default function TrailerModal(props) {
+  return isWeb ? <WebTrailer {...props} /> : <DesktopTrailer {...props} />;
+}
+
+function WebTrailer({ trailerKey, title, onClose }) {
+  const video = encodeURIComponent(trailerKey);
+
+  useEffect(() => {
+    function handleEscape(event) { if (event.key === "Escape") onClose(); }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
+
+  return (
+    <div className="trailer-overlay" onClick={onClose}>
+      <div className="trailer-modal" role="dialog" aria-label={`${title} trailer`}
+        onClick={(event) => event.stopPropagation()}>
+        <div className="trailer-modal-header">
+          <span className="trailer-modal-title">Trailer</span>
+          <div className="web-trailer-actions">
+            <a href={`https://www.youtube.com/watch?v=${video}`} className="trailer-openbrowser-btn"
+              target="_blank" rel="noopener noreferrer">
+              <ExternalLinkIcon size={15} /> YouTube
+            </a>
+            <button className="trailer-close-btn" type="button" aria-label="Close trailer" onClick={onClose}>
+              <CloseIcon />
+            </button>
+          </div>
+        </div>
+        <div className="trailer-embed-wrap">
+          <iframe title={`${title} trailer`} src={`https://www.youtube-nocookie.com/embed/${video}?playsinline=1`}
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DesktopTrailer({ trailerKey, title, onClose }) {
   const webviewRef = useRef(null);
   const [currentSrc, setCurrentSrc] = useState(null);
   const [statusMsg, setStatusMsg] = useState("Loading trailer…");

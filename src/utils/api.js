@@ -337,6 +337,7 @@ export const getSourceUrl = (
   const url = new URL(baseUrl);
 
   Object.entries(src.params || {}).forEach(([key, value]) => {
+    if (isWeb && src.id === "vidrift" && key === "title") return;
     url.searchParams.set(key, value);
   });
 

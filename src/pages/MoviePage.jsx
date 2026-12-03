@@ -80,6 +80,7 @@ import i18n from "../i18n";
 import { isAndroid } from "../android/bridge";
 import { isWeb, usesMobileUi } from "../utils/platform";
 import { WebProviderPlayer } from "../web/WebPlayer";
+import WebSynopsis from "../web/WebSynopsis";
 import { AndroidPlayerButton } from "../android/AndroidMedia";
 
 export default function MoviePage({
@@ -734,6 +735,32 @@ export default function MoviePage({
     onHistory({ ...d, media_type: "movie" });
   }, [d, onHistory]);
 
+  function resetSelectedStream() {
+    setM3u8Url(null);
+    setInterceptedSubs([]);
+    resolvedPlayerUrlRef.current = null;
+    setResolvedPlayerUrl(null);
+    resolvingUrlRef.current = false;
+    setResolvingUrl(false);
+    setResolveError(null);
+  }
+
+  function changePlayerSource(source) {
+    setShowSourceMenu(false);
+    if (source === playerSource) return;
+    clearFailoverSource(`movie_${item.id}_${dubMode}`);
+    setPlayerSource(source);
+    storage.set(STORAGE_KEYS.PLAYER_SOURCE, source);
+    resetSelectedStream();
+  }
+
+  function toggleDubMode() {
+    const next = dubMode === "sub" ? "dub" : "sub";
+    setDubMode(next);
+    storage.set(STORAGE_KEYS.HIANIME_DUB_MODE, next);
+    resetSelectedStream();
+  }
+
   // Intercept fullscreen requests from embedded players (vidsrc / 2embed use
   // the native Fullscreen API which would otherwise fullscreen the entire app).
   // Videasy and HiAnime handle fullscreen internally via CSS, skip those.
@@ -887,9 +914,9 @@ export default function MoviePage({
                 )}
               </div>
             )}
-            <p className="detail-overview">{displayOverview}</p>
+            {!isWeb && <p className="detail-overview">{displayOverview}</p>}
             {!isWatched && displayPct > 0 && (
-              <div className="progress-bar-row" style={{ marginBottom: 12 }}>
+              <div className="progress-bar-row detail-progress" style={{ marginBottom: 12 }}>
                 <div className="progress-bar-outer">
                   <div
                     className="progress-bar-fill"
@@ -919,8 +946,9 @@ export default function MoviePage({
                   {t("movie.restricted")}
                 </button>
               ) : (
-                <button className="btn btn-primary" onClick={handlePlay}>
-                  <PlayIcon /> {playing ? t("movie.restart") : t("movie.play")}
+                <button className="btn btn-primary" onClick={isWeb && playing
+                  ? () => playerWrapRef.current?.scrollIntoView({ block: "start" }) : handlePlay}>
+                  <PlayIcon /> {playing ? (isWeb ? "Back to player" : t("movie.restart")) : t("movie.play")}
                 </button>
               )}
               {trailerKey &&
@@ -982,18 +1010,19 @@ export default function MoviePage({
                     )}
                   </>
                 ))}
-              <button className="btn btn-ghost" onClick={onBack}>
+              <button className="btn btn-ghost detail-back" onClick={onBack}>
                 <BackIcon /> {t("movie.back")}
               </button>
             </div>
+            {isWeb && <WebSynopsis overview={displayOverview} />}
           </div>
         </div>
       </div>
 
       {playing && !restricted && !isUnreleased && (
-        <div className="section">
+        <div className="section web-playback-section">
           <div
-            className={`player-wrap${playerFullscreen ? " player-wrap--fullscreen" : ""}`}
+            className={`player-wrap${isWeb ? " player-wrap--web" : ""}${playerFullscreen ? " player-wrap--fullscreen" : ""}`}
             ref={playerWrapRef}
           >
             {/* Universal source-loading overlay, shown instantly on every source/item switch */}
@@ -1129,7 +1158,11 @@ export default function MoviePage({
                 </button>
               </div>
             )}
-            {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} /> : isAndroid ? (
+            {isWeb ? <WebProviderPlayer url={playerDirectUrl} title={title} sources={PLAYER_SOURCES}
+              sourceId={playerSource} onSourceChange={changePlayerSource}
+              language={isAnime && sourceSupportsAnime(playerSource) ? {
+                label: t("movie.toggleSubDub"), value: dubMode === "sub" ? t("movie.sub") : t("movie.dub"), onToggle: toggleDubMode,
+              } : null} /> : isAndroid ? (
               <AndroidPlayerButton url={playerDirectUrl} title={title} playRequest={playRequest}
                 progressKey={progressKey} saveProgress={saveProgress} sourceId={playerSource}
                 getServerUrl={getPlayerUrl} onSourceChange={setPlayerSource} />
@@ -1165,7 +1198,7 @@ export default function MoviePage({
               }}
             />}
             {/* Left-side overlay button group, flex row, no fixed px offsets */}
-            <div className="player-overlay-group">
+            {!isWeb && <div className="player-overlay-group">
               <button
                 ref={sourceRef}
                 className="player-overlay-btn"
@@ -1186,18 +1219,7 @@ export default function MoviePage({
                 (isAnime && sourceSupportsAnime(playerSource))) && (
                 <button
                   className="player-overlay-btn"
-                  onClick={() => {
-                    const next = dubMode === "sub" ? "dub" : "sub";
-                    setDubMode(next);
-                    storage.set(STORAGE_KEYS.HIANIME_DUB_MODE, next);
-                    setM3u8Url(null);
-                    setInterceptedSubs([]);
-                    resolvedPlayerUrlRef.current = null;
-                    setResolvedPlayerUrl(null);
-                    resolvingUrlRef.current = false;
-                    setResolvingUrl(false);
-                    setResolveError(null);
-                  }}
+                  onClick={toggleDubMode}
                   title={t("movie.toggleSubDub")}
                 >
                   {dubMode === "sub" ? t("movie.sub") : t("movie.dub")}
@@ -1246,7 +1268,7 @@ export default function MoviePage({
               >
                 <PopOutIcon />
               </button>
-            </div>
+            </div>}
             {showSourceMenu && menuPos && (
               <div
                 className="source-dropdown source-dropdown--fixed"
@@ -1262,21 +1284,7 @@ export default function MoviePage({
                         ? " source-dropdown__item--active"
                         : "")
                     }
-                    onClick={() => {
-                      setShowSourceMenu(false);
-                      if (src.id === playerSource) return;
-                      // Manual selection wins over auto-failover
-                      clearFailoverSource(`movie_${item.id}_${dubMode}`);
-                      setPlayerSource(src.id);
-                      storage.set(STORAGE_KEYS.PLAYER_SOURCE, src.id);
-                      setM3u8Url(null);
-                      setInterceptedSubs([]);
-                      resolvedPlayerUrlRef.current = null;
-                      setResolvedPlayerUrl(null);
-                      resolvingUrlRef.current = false;
-                      setResolvingUrl(false);
-                      setResolveError(null);
-                    }}
+                    onClick={() => changePlayerSource(src.id)}
                   >
                     <span>{src.label}</span>
                     {src.tag && (

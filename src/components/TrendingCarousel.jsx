@@ -5,7 +5,9 @@ import { StarIcon, ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
 const VISIBLE = 5;
 const HALF = Math.floor(VISIBLE / 2);
-const compactWebViewport = isWeb ? window.matchMedia("(max-width: 720px)") : null;
+const compactWebViewport = isWeb
+  ? window.matchMedia("(max-width: 720px), (max-height: 500px) and (pointer: coarse)")
+  : null;
 
 function subscribeToViewport(callback) {
   compactWebViewport?.addEventListener("change", callback);
