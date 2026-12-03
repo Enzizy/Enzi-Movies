@@ -1,9 +1,20 @@
-import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore, memo } from "react";
 import { imgUrl, isAnimeContent } from "../utils/api";
+import { isWeb } from "../utils/platform";
 import { StarIcon, ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
 const VISIBLE = 5;
 const HALF = Math.floor(VISIBLE / 2);
+const compactWebViewport = isWeb ? window.matchMedia("(max-width: 720px)") : null;
+
+function subscribeToViewport(callback) {
+  compactWebViewport?.addEventListener("change", callback);
+  return () => compactWebViewport?.removeEventListener("change", callback);
+}
+
+function isCompactWebViewport() {
+  return compactWebViewport?.matches ?? false;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -43,9 +54,12 @@ const CarouselSlot = memo(function CarouselSlot({
   ageRating,
   restricted,
   isAnime,
+  inRow = false,
 }) {
   if (!item) return null;
   const isCenter = offset === 0;
+  const showDetails = isCenter || inRow;
+  const Slot = inRow ? "button" : "div";
   const abs = Math.abs(offset);
   const title = item.title || item.name;
   const year = (item.release_date || item.first_air_date || "").slice(0, 4);
@@ -77,77 +91,112 @@ const CarouselSlot = memo(function CarouselSlot({
   );
 
   return (
-    <div
-      className={`carousel-item${isCenter ? " carousel-item--active" : ""}${animating ? " carousel-item--animating" : ""}`}
-      style={{
+    <Slot
+      type={inRow ? "button" : undefined}
+      className={inRow ? "poster-row-card" : `carousel-item${isCenter ? " carousel-item--active" : ""}${animating ? " carousel-item--animating" : ""}`}
+      style={inRow ? undefined : {
         transform: `translateX(${tx}px) scale(${scale})`,
         opacity,
         zIndex: isCenter ? 10 : abs === 1 ? 6 : 2,
         cursor: "pointer",
         pointerEvents: "auto",
       }}
-      onClick={isCenter ? onSelect : onFocus}
+      onClick={showDetails ? onSelect : onFocus}
     >
-      <div className="carousel-poster-wrap">
+      <span className="carousel-poster-wrap">
         {poster ? (
           <img
             src={poster}
-            alt={title}
+            alt={inRow ? "" : title}
             className="carousel-poster"
             draggable={false}
             loading={abs > 1 ? "lazy" : "eager"}
           />
         ) : (
-          <div className="carousel-poster carousel-poster--placeholder">
+          <span className="carousel-poster carousel-poster--placeholder" aria-hidden={inRow || undefined}>
             <span>{title}</span>
-          </div>
+          </span>
         )}
 
         {isUnreleased && (
-          <div className="carousel-unreleased-overlay">
+          <span className="carousel-unreleased-overlay">
             <span className="carousel-unreleased-label">🔒 Coming Soon</span>
             {releaseLabel && (
               <span className="carousel-unreleased-date">{releaseLabel}</span>
             )}
-          </div>
+          </span>
         )}
 
-        {isCenter && item.vote_average > 0 && (
-          <div className="carousel-score">
+        {showDetails && item.vote_average > 0 && (
+          <span className="carousel-score">
             <StarIcon size={10} />
             {item.vote_average.toFixed(1)}
-          </div>
+          </span>
         )}
-        {isCenter && (
-          <div className="carousel-badge-wrap">
+        {showDetails && (
+          <span className="carousel-badge-wrap">
             <RatingBadge cert={ageRating} restricted={restricted} />
-          </div>
+          </span>
         )}
-        {isCenter && isAnime && (
-          <div className="carousel-anime-badge">ANIME</div>
+        {showDetails && isAnime && (
+          <span className="carousel-anime-badge">ANIME</span>
         )}
-      </div>
+      </span>
 
-      {isCenter && (
-        <div className="carousel-info">
-          <div className="carousel-info__title">{title}</div>
-          <div className="carousel-info__meta">
+      {showDetails && (
+        <span className="carousel-info">
+          <span className="carousel-info__title">{title}</span>
+          <span className="carousel-info__meta">
             {year && <span>{year}</span>}
             {item.media_type && (
               <span className="carousel-info__type">
                 {item.media_type === "tv" ? "Series" : "Movie"}
               </span>
             )}
-          </div>
-        </div>
+          </span>
+        </span>
       )}
-    </div>
+    </Slot>
   );
 });
 
-// ── Main component ────────────────────────────────────────────────────────────
+export default function TrendingCarousel(props) {
+  const compact = useSyncExternalStore(subscribeToViewport, isCompactWebViewport);
+  if (!props.items?.length) return null;
+  return compact ? <PosterRow {...props} /> : <CoverCarousel {...props} />;
+}
 
-export default function TrendingCarousel({
+function PosterRow({ items, onSelect, title, titleHighlight, ratingsMap = {} }) {
+  return (
+    <section className="poster-row-section">
+      <h2 className="section-title">
+        {title}
+        {titleHighlight && <span style={{ color: "var(--red)" }}>{titleHighlight}</span>}
+      </h2>
+      <div className="poster-row">
+        {items.map((item, index) => {
+          const type = item.media_type === "tv" ? "tv" : "movie";
+          const key = `${type}_${item.id}`;
+          const rating = ratingsMap[key];
+          return (
+            <CarouselSlot
+              key={key}
+              item={item}
+              offset={index}
+              onSelect={() => onSelect(item)}
+              ageRating={rating?.cert}
+              restricted={rating?.restricted}
+              isAnime={isAnimeContent(item)}
+              inRow
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function CoverCarousel({
   items,
   onSelect,
   title,
@@ -366,8 +415,6 @@ export default function TrendingCarousel({
   const activeRating = activeRatingKey ? ratingsMap[activeRatingKey] || {} : {};
 
   const dotCount = Math.min(count, 15);
-
-  if (!items || count === 0) return null;
 
   return (
     <div className="carousel-section" ref={sectionRef}>
