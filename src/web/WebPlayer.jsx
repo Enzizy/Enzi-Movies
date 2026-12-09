@@ -1,11 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { CloseIcon, ExternalLinkIcon } from "../components/Icons";
+import { CloseIcon } from "../components/Icons";
 
 const embedIssues = {
   vidfast: "VidFast asks for the player’s sandbox to be disabled.",
   vidnest: "VidNest asks for the player’s sandbox to be disabled.",
   aether: "Aether blocks playback inside another website.",
-  vidlove: "Vidlove’s player address could not be reached in the last check.",
+  vidlove: "Vidlove is currently unavailable. Try VidRift for this title.",
 };
 
 function ExpandIcon() {
@@ -59,10 +59,6 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
         </select>
         {language && !showFallback && <button className="web-player-control" type="button" onClick={language.onToggle}
           aria-label={language.label}>{language.value}</button>}
-        {url && !showFallback && <a className="web-player-control web-player-external" href={url} target="_blank"
-          rel="noopener noreferrer" aria-label="Open server in browser" title="Open server in browser">
-          <ExternalLinkIcon size={17} />
-        </a>}
         <button className="web-player-control web-player-expand" ref={expandRef} type="button"
           hidden={showFallback && !expanded} onClick={() => setFullscreen(!expanded)}>
           {expanded ? <CloseIcon /> : <ExpandIcon />}
@@ -74,11 +70,8 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
           <div className="web-player-fallback">
             <p role="status">{embedIssue}</p>
             <div className="web-player-fallback-actions">
-              {hasVidRift && <button className="web-player-control" type="button"
+              {hasVidRift && <button className="web-player-control web-player-fallback-primary" type="button"
                 onClick={() => onSourceChange("vidrift")}>Use VidRift</button>}
-              <a className="web-player-control" href={url} target="_blank" rel="noopener noreferrer">
-                <ExternalLinkIcon size={17} /> Open in browser
-              </a>
               <button className="web-player-control" type="button" onClick={() => setRetryUrl(url)}>
                 Retry in app
               </button>

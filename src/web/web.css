@@ -69,8 +69,9 @@
 
 select.web-player-control { min-width: 0; font-size: 16px; }
 .web-player-control:focus-visible { outline: 2px solid #cbbad5; outline-offset: 1px; }
-.web-player-external { padding-inline: 8px; }
-.web-player-expand { margin-inline-start: auto; background: #38343c; }
+.web-player-expand,
+.web-player-fallback-primary { background: #38343c; }
+.web-player-expand { margin-inline-start: auto; }
 .web-player-expand[hidden] { display: none; }
 .web-player-expand svg { width: 17px; height: 17px; flex: none; }
 

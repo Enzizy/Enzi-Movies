@@ -19,7 +19,7 @@ Import this repo as a Vite project in Vercel. The included `vercel.json` builds 
 
 On your iPhone, open the site in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Enter your TMDB Read Access Token in the Home Screen app. The web build stores the token in your browser for that site. There is no build-time token to configure.
 
-The browser contacts TMDB and video sources directly. Use the server picker for catalog playback. If a provider blocks embedding, try a different server or use **Open server in browser**. The app can record that you opened a title. Playback position inside a third-party player depends on that provider.
+The web app contacts TMDB and video sources directly. Use the server picker for catalog playback. If a server fails to load, choose **Use VidRift** to switch inside the player or **Retry in app** to try again. The app can record that you opened a title. Playback position inside a third-party player depends on that provider.
 
 The **Downloads** page plays direct HTTPS MP4 and HLS links and opens videos from Files. Save direct media files from sources that allow cross-origin downloads, and keep Downloads open until the save finishes. The app shell and saved videos are available offline after the first online visit, subject to browser storage and playback support. Use **Save a copy** to export a downloaded video to your device for playback outside the app.
 
