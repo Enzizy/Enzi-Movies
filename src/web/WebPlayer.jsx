@@ -1,6 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalLinkIcon } from "../components/Icons";
 
+const embedIssues = {
+  vidfast: "VidFast asks for the player’s sandbox to be disabled.",
+  vidnest: "VidNest asks for the player’s sandbox to be disabled.",
+  aether: "Aether blocks playback inside another website.",
+  vidlove: "Vidlove’s player address could not be reached in the last check.",
+};
+
 function ExpandIcon() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -11,8 +18,13 @@ function ExpandIcon() {
 export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChange, language }) {
   const dialogRef = useRef(null);
   const expandRef = useRef(null);
+  const sourceRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
+  const [retryUrl, setRetryUrl] = useState(null);
   const titleId = useId();
+  const embedIssue = embedIssues[sourceId];
+  const showFallback = Boolean(url && embedIssue && retryUrl !== url);
+  const hasVidRift = sources.some((source) => source.id === "vidrift");
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -27,7 +39,8 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
     if (next) dialog.showModal();
     else dialog.show();
     setExpanded(next);
-    expandRef.current.focus({ preventScroll: true });
+    const focusTarget = !next && showFallback ? sourceRef.current : expandRef.current;
+    focusTarget.focus({ preventScroll: true });
   }
 
   return (
@@ -37,24 +50,41 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
     }}>
       <header className="web-player-toolbar">
         <strong className="web-player-title" id={titleId}>{title}</strong>
-        <select className="web-player-control" aria-label="Playback server" value={sourceId}
-          onChange={(event) => onSourceChange(event.target.value)}>
+        <select ref={sourceRef} className="web-player-control" aria-label="Playback server" value={sourceId}
+          onChange={(event) => {
+            setRetryUrl(null);
+            onSourceChange(event.target.value);
+          }}>
           {sources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
         </select>
-        {language && <button className="web-player-control" type="button" onClick={language.onToggle}
+        {language && !showFallback && <button className="web-player-control" type="button" onClick={language.onToggle}
           aria-label={language.label}>{language.value}</button>}
-        {url && <a className="web-player-control web-player-external" href={url} target="_blank"
+        {url && !showFallback && <a className="web-player-control web-player-external" href={url} target="_blank"
           rel="noopener noreferrer" aria-label="Open server in browser" title="Open server in browser">
           <ExternalLinkIcon size={17} />
         </a>}
         <button className="web-player-control web-player-expand" ref={expandRef} type="button"
-          onClick={() => setFullscreen(!expanded)}>
+          hidden={showFallback && !expanded} onClick={() => setFullscreen(!expanded)}>
           {expanded ? <CloseIcon /> : <ExpandIcon />}
           {expanded ? "Exit fullscreen" : "Fullscreen"}
         </button>
       </header>
       <div className="web-player-frame">
-        {url ? (
+        {showFallback ? (
+          <div className="web-player-fallback">
+            <p role="status">{embedIssue}</p>
+            <div className="web-player-fallback-actions">
+              {hasVidRift && <button className="web-player-control" type="button"
+                onClick={() => onSourceChange("vidrift")}>Use VidRift</button>}
+              <a className="web-player-control" href={url} target="_blank" rel="noopener noreferrer">
+                <ExternalLinkIcon size={17} /> Open in browser
+              </a>
+              <button className="web-player-control" type="button" onClick={() => setRetryUrl(url)}>
+                Retry in app
+              </button>
+            </div>
+          </div>
+        ) : url ? (
           <iframe
             key={url}
             src={url}

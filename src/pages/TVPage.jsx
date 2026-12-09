@@ -455,7 +455,7 @@ export default function TVPage({
   const [m3u8Url, setM3u8Url] = useState(null);
   const [interceptedSubs, setInterceptedSubs] = useState([]);
   const [playerSource, setPlayerSource] = useState(
-    () => storage.get("playerSource") || NON_ANIME_DEFAULT_SOURCE,
+    () => (isWeb ? NON_ANIME_DEFAULT_SOURCE : storage.get("playerSource") || NON_ANIME_DEFAULT_SOURCE),
   );
   // Accent colour + subtitle lang come from App-level state (via props),
   // so they are always fresh after Settings save without any extra storage reads.
@@ -750,7 +750,7 @@ export default function TVPage({
         });
       // Switch to anime source if current source is not an anime source
       // (anime-only tagged sources and anime-capable ones like Vidnest are fine)
-      if (!sourceIsAnimeCapable(playerSource)) {
+      if (!isWeb && !sourceIsAnimeCapable(playerSource)) {
         const saved = storage.get("playerSource");
         setPlayerSource(
           sourceIsAnimeCapable(saved) ? saved : ANIME_DEFAULT_SOURCE,
@@ -1784,7 +1784,7 @@ export default function TVPage({
       clearFailoverSource(`tv_${item.id}_s${selectedSeason}_e${selectedEp.episode_number}_${dubMode}`);
     }
     setPlayerSource(source);
-    storage.set(STORAGE_KEYS.PLAYER_SOURCE, source);
+    if (!isWeb) storage.set(STORAGE_KEYS.PLAYER_SOURCE, source);
     resetSelectedStream();
   }
 
