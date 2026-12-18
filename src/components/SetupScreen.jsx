@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { AppLogo, PlayIcon } from "./Icons";
 import { tmdbRequest } from "../utils/api";
-import { usesMobileUi } from "../utils/platform";
+import { isNativeIOS, usesMobileUi } from "../utils/platform";
 import { appName } from "../utils/branding";
 
 async function validateToken(token) {
@@ -129,6 +129,9 @@ export default function SetupScreen({ onSave, onSkip }) {
           Enter your <strong>free</strong> TMDB{" "}
           <strong>Read Access Token</strong> to get started.
           <br />
+          {isNativeIOS ? (
+            <>In Safari, visit themoviedb.org and open Settings → API. Copy the long API Read Access Token and paste it below.</>
+          ) : <>
           Go to{" "}
           <ExternalLink
             className="apikey-link"
@@ -145,6 +148,7 @@ export default function SetupScreen({ onSave, onSkip }) {
           >
             Step-by-step guide on how to get that Token
           </ExternalLink>
+          </>}
         </p>
         <input
           className={`apikey-input${error ? " apikey-input-error" : ""}`}
