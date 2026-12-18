@@ -34,6 +34,28 @@ jobs:
           app="$RUNNER_TEMP/EnziBuild/Build/Products/Release-iphoneos/EnziMovies.app"
           test -s "$app/Web/index.html"
           test -s "$app/BlockRules.json"
+      - name: Package and verify unsigned IPA for Windows sideloading
+        run: |
+          cd "$RUNNER_TEMP/EnziBuild/Build/Products/Release-iphoneos"
+          mkdir Payload
+          ditto EnziMovies.app Payload/EnziMovies.app
+          ditto -c -k --norsrc --keepParent Payload "$RUNNER_TEMP/EnziMovies.ipa"
+          unzip -tq "$RUNNER_TEMP/EnziMovies.ipa"
+          unzip -q "$RUNNER_TEMP/EnziMovies.ipa" -d "$RUNNER_TEMP/verify"
+          app="$RUNNER_TEMP/verify/Payload/EnziMovies.app"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.enzizy.EnziMovies
+          test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphoneos
+          test -x "$app/EnziMovies"
+          lipo "$app/EnziMovies" -verify_arch arm64
+          test -s "$app/Web/index.html"
+          test -s "$app/BlockRules.json"
+          shasum -a 256 "$RUNNER_TEMP/EnziMovies.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnziMovies-iPhone
+          path: ${{ runner.temp }}/EnziMovies.ipa
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: EnziMovies-Xcode

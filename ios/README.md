@@ -2,6 +2,14 @@
 
 This project runs Enzi's bundled interface in a native WebKit view on iOS 17 or later. The interface and ad filters ship with the app. Catalog requests and videos go directly to their providers.
 
+## Install from Windows
+
+1. Open the latest successful [iPhone build](https://github.com/Enzizy/Enzi-Movies/actions?query=branch%3Acodex%2Fios-native-blocking) while signed into GitHub. Under **Artifacts**, download **EnziMovies-iPhone**. Extract the outer ZIP once to get **EnziMovies.ipa**.
+2. Install iTunes for the Apple device drivers and [iloader for Windows](https://github.com/nab138/iloader/releases/latest). Connect your unlocked iPhone by USB, tap **Trust** and enter the device passcode on the phone.
+3. Open iloader, select the iPhone, sign in with your Apple Account and import **EnziMovies.ipa**. The IPA is unsigned. iloader signs it for your device and installs it.
+4. If prompted, trust your developer profile under **Settings → General → VPN & Device Management**. Enable **Settings → Privacy & Security → Developer Mode** and restart when prompted. Open **Enzi Movies** and enter your TMDB Read Access Token.
+5. Free Apple signing lasts seven days. Refresh by reinstalling with the same account and bundle identifier. To refresh from your phone, you can instead [set up SideStore](https://docs.sidestore.io/docs/installation/install) using iloader, then import the IPA in SideStore and refresh before expiry.
+
 ## Install from the Xcode ZIP
 
 1. Unzip **EnziMovies-Xcode** on a Mac and open **EnziMovies.xcodeproj** in Xcode. Keep the adjacent **EnziMovies** folder with it.
