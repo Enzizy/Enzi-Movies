@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 12
+    runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,8 +34,6 @@ jobs:
           app="$RUNNER_TEMP/EnziBuild/Build/Products/Release-iphoneos/EnziMovies.app"
           test -s "$app/Web/index.html"
           test -s "$app/BlockRules.json"
-      - name: Verify the bundled interface on an iPhone simulator
-        run: bash ios/Tests/launch.sh
       - uses: actions/upload-artifact@v4
         with:
           name: EnziMovies-Xcode
@@ -43,3 +41,5 @@ jobs:
             ios/EnziMovies.xcodeproj
             ios/EnziMovies
             ios/README.md
+      - name: Verify the bundled interface on an iPhone simulator
+        run: bash ios/Tests/launch.sh
