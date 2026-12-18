@@ -1,0 +1,43 @@
+name: iPhone build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - 'src/ipc/blockedHosts.json'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:ios
+      - name: Check navigation and compile filters with WebKit
+        run: |
+          xcrun swiftc ios/EnziMovies/NavigationPolicy.swift ios/Tests/main.swift -o "$RUNNER_TEMP/check-player"
+          "$RUNNER_TEMP/check-player"
+      - name: Compile iPhone app without signing
+        run: |
+          xcodebuild -quiet -project ios/EnziMovies.xcodeproj -scheme EnziMovies \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/EnziBuild" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/EnziBuild/Build/Products/Release-iphoneos/EnziMovies.app"
+          test -s "$app/Web/index.html"
+          test -s "$app/BlockRules.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnziMovies-Xcode
+          path: |
+            ios/EnziMovies.xcodeproj
+            ios/EnziMovies
+            ios/README.md

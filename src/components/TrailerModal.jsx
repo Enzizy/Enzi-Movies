@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 import { storage } from "../utils/storage";
-import { isWeb } from "../utils/platform";
+import { isNativeIOS, isWeb } from "../utils/platform";
 
 export const DEFAULT_INVIDIOUS_BASE = "https://inv.nadeko.net";
 
@@ -80,10 +80,10 @@ function WebTrailer({ trailerKey, title, onClose }) {
         <div className="trailer-modal-header">
           <span className="trailer-modal-title">Trailer</span>
           <div className="web-trailer-actions">
-            <a href={`https://www.youtube.com/watch?v=${video}`} className="trailer-openbrowser-btn"
+            {!isNativeIOS && <a href={`https://www.youtube.com/watch?v=${video}`} className="trailer-openbrowser-btn"
               target="_blank" rel="noopener noreferrer">
               <ExternalLinkIcon size={15} /> YouTube
-            </a>
+            </a>}
             <button className="trailer-close-btn" type="button" aria-label="Close trailer" onClick={onClose}>
               <CloseIcon />
             </button>

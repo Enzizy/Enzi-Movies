@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CloseIcon, RatingShieldIcon } from "../components/Icons";
+import { isNativeIOS } from "../utils/platform";
 import { modeLabels, PlaybackModeOptions, usePlaybackMode } from "./PlaybackMode";
 
 const protectedSandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
@@ -25,7 +26,7 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
   const [retryUrl, setRetryUrl] = useState(null);
   const titleId = useId();
   const modeTitleId = useId();
-  const isProtected = mode === "protected";
+  const isProtected = !isNativeIOS && mode === "protected";
   const needsCompatibility = isProtected && (sourceId === "vidfast" || sourceId === "vidnest");
   const embedIssue = needsCompatibility
     ? "This server requests Compatibility mode. You can also try VidRift with protection on."
@@ -71,11 +72,11 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
           }}>
           {sources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
         </select>
-        <button type="button" className="web-player-control web-player-mode" aria-haspopup="dialog"
+        {!isNativeIOS && <button type="button" className="web-player-control web-player-mode" aria-haspopup="dialog"
           aria-label={`Playback mode: ${modeLabels[mode]}`} onClick={() => modeDialogRef.current.showModal()}>
           {isProtected && <RatingShieldIcon size={15} />}
           {modeLabels[mode]}
-        </button>
+        </button>}
         {language && !showFallback && <button className="web-player-control web-player-language" type="button" onClick={language.onToggle}
           aria-label={language.label}>{language.value}</button>}
         <button className="web-player-control web-player-expand" ref={expandRef} type="button"
@@ -85,7 +86,7 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
           <span>{expanded ? "Exit fullscreen" : "Fullscreen"}</span>
         </button>
       </header>
-      <dialog className="web-mode-dialog" ref={modeDialogRef} aria-labelledby={modeTitleId}
+      {!isNativeIOS && <dialog className="web-mode-dialog" ref={modeDialogRef} aria-labelledby={modeTitleId}
         onCancel={(event) => event.stopPropagation()}>
         <header>
           <h2 id={modeTitleId}>Playback mode</h2>
@@ -94,7 +95,7 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
         </header>
         <PlaybackModeOptions mode={mode} onChange={changeMode} />
         <p className="web-mode-note">Changing modes reloads the player and saves your choice for all titles on this device.</p>
-      </dialog>
+      </dialog>}
       <div className="web-player-frame">
         {showFallback ? (
           <div className="web-player-fallback">

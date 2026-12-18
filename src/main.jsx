@@ -1,5 +1,5 @@
 import { isAndroid } from "./android/bridge";
-import { isWeb } from "./utils/platform";
+import { isNativeIOS, isWeb } from "./utils/platform";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./i18n";
@@ -18,7 +18,7 @@ if (isAndroid) {
 
 if (isWeb) {
   document.documentElement.dataset.platform = "web";
-  if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  if (!isNativeIOS && import.meta.env.PROD && "serviceWorker" in navigator) {
     void navigator.serviceWorker.register("/web-sw.js").catch(console.warn);
   }
 }

@@ -1,0 +1,219 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+
+	};
+	objectVersion = 56;
+	objects = {
+		E00000000000000000000001 = {
+			isa = PBXFileReference;
+			path = EnziMoviesApp.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000002 = {
+			isa = PBXFileReference;
+			path = BundledSite.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000003 = {
+			isa = PBXFileReference;
+			path = NavigationPolicy.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000004 = {
+			isa = PBXFileReference;
+			path = Assets.xcassets;
+			lastKnownFileType = folder.assetcatalog;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000005 = {
+			isa = PBXFileReference;
+			path = Web;
+			lastKnownFileType = folder;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000006 = {
+			isa = PBXFileReference;
+			path = BlockRules.json;
+			lastKnownFileType = text.json;
+			sourceTree = "<group>";
+		};
+		E00000000000000000000011 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000001;
+		};
+		E00000000000000000000012 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000002;
+		};
+		E00000000000000000000013 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000003;
+		};
+		E00000000000000000000014 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000004;
+		};
+		E00000000000000000000015 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000005;
+		};
+		E00000000000000000000016 = {
+			isa = PBXBuildFile;
+			fileRef = E00000000000000000000006;
+		};
+		E00000000000000000000007 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			path = EnziMovies.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E00000000000000000000021 = {
+			isa = PBXGroup;
+			name = Products;
+			children = (E00000000000000000000007);
+			sourceTree = "<group>";
+		};
+		E00000000000000000000020 = {
+			isa = PBXGroup;
+			path = EnziMovies;
+			children = (E00000000000000000000001, E00000000000000000000002, E00000000000000000000003, E00000000000000000000004, E00000000000000000000005, E00000000000000000000006);
+			sourceTree = "<group>";
+		};
+		E00000000000000000000022 = {
+			isa = PBXGroup;
+			children = (E00000000000000000000020, E00000000000000000000021);
+			sourceTree = "<group>";
+		};
+		E00000000000000000000030 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (E00000000000000000000011, E00000000000000000000012, E00000000000000000000013);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000031 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000032 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (E00000000000000000000014, E00000000000000000000015, E00000000000000000000016);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000041 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		E00000000000000000000042 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		E00000000000000000000040 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E00000000000000000000041, E00000000000000000000042);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E00000000000000000000046 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Enzi Movies";
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.enzizy.EnziMovies;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E00000000000000000000047 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Enzi Movies";
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.enzizy.EnziMovies;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E00000000000000000000045 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (E00000000000000000000046, E00000000000000000000047);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E00000000000000000000050 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E00000000000000000000045;
+			buildPhases = (E00000000000000000000030, E00000000000000000000031, E00000000000000000000032);
+			buildRules = ();
+			dependencies = ();
+			name = EnziMovies;
+			productName = EnziMovies;
+			productReference = E00000000000000000000007;
+			productType = "com.apple.product-type.application";
+		};
+		E00000000000000000000051 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+			};
+			buildConfigurationList = E00000000000000000000040;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			knownRegions = (en, Base);
+			mainGroup = E00000000000000000000022;
+			productRefGroup = E00000000000000000000021;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (E00000000000000000000050);
+		};
+	};
+	rootObject = E00000000000000000000051;
+}

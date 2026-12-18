@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isNativeIOS } from "../utils/platform";
 import { storage, STORAGE_KEYS } from "../utils/storage";
 
 export const modeLabels = {
@@ -37,6 +38,14 @@ export function PlaybackModeOptions({ mode, onChange }) {
 
 export function WebPlaybackSettings() {
   const [mode, saveMode] = usePlaybackMode();
+  if (isNativeIOS) {
+    return (
+      <div className="android-card">
+        <h2>Player protection</h2>
+        <p className="web-mode-note">Enzi blocks new windows, external app links and known ad domains. Ads inside the video can still appear.</p>
+      </div>
+    );
+  }
   return (
     <div className="android-card">
       <h2>Playback mode</h2>

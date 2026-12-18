@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { isNativeIOS } from "../utils/platform";
 import { WebVideo } from "./WebPlayer";
 import { downloadMedia, exportDownload, listDownloads, openDownload, parseMediaUrl, removeDownload } from "./downloads";
+
+const nativeSaver = isNativeIOS && window.webkit?.messageHandlers?.saveMedia;
 
 export default function WebMedia() {
   const [input, setInput] = useState("");
@@ -11,9 +14,10 @@ export default function WebMedia() {
   const [notice, setNotice] = useState("");
   const fileInput = useRef(null);
   const controller = useRef(null);
-  const canDownload = window.isSecureContext && "caches" in window;
+  const canDownload = Boolean(nativeSaver) || (window.isSecureContext && "caches" in window);
 
   useEffect(() => {
+    if (nativeSaver) return () => controller.current?.abort();
     if (!canDownload) return;
     let active = true;
     listDownloads().then((downloads) => { if (active) setItems(downloads); })
@@ -33,6 +37,12 @@ export default function WebMedia() {
     try {
       const url = parseMediaUrl(input);
       setPending(true);
+      if (nativeSaver) {
+        download.signal.addEventListener("abort", () => { void nativeSaver.postMessage("cancel"); });
+        const name = await nativeSaver.postMessage(url.href);
+        setNotice(`Saved ${name} in Files → On My iPhone → Enzi Movies.`);
+        return;
+      }
       // Supported browsers grant persistent storage based on their own criteria.
       void navigator.storage?.persist?.().catch(() => {});
       await downloadMedia(url, download.signal);
@@ -107,8 +117,9 @@ export default function WebMedia() {
         </div>
         <WebVideo url={media.url} file={media.file} />
       </div>}
-      <h2>Saved on this device</h2>
-      {items.length === 0 && <p>No downloads yet.</p>}
+      {nativeSaver ? <p>Find downloads in Files → On My iPhone → Enzi Movies. Use Open local video to play them.</p>
+        : <h2>Saved on this device</h2>}
+      {!nativeSaver && items.length === 0 && <p>No downloads yet.</p>}
       {items.map((item) => <article className="android-card" key={item.url}>
         <strong>{item.name}</strong>
         <div className="android-actions">

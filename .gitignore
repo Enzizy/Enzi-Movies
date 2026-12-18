@@ -3,5 +3,9 @@ temp/
 download_config.ini
 dist/
 dist-web/
+ios/EnziMovies/Web/
+ios/EnziMovies/BlockRules.json
+ios/**/xcuserdata/
+ios/build/
 *.zip
 *secret.txt

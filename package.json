@@ -12,6 +12,7 @@
   "scripts": {
     "dev:web": "vite --mode web",
     "build:web": "vite build --mode web",
+    "build:ios": "vite build --mode web --outDir ios/EnziMovies/Web && node ios/build-rules.mjs",
     "preview:web": "vite preview --mode web",
     "dev": "vite build --watch",
     "start": "vite build && electron .",
