@@ -75,6 +75,59 @@ select.web-player-control { min-width: 0; font-size: 16px; }
 .web-player-expand[hidden] { display: none; }
 .web-player-expand svg { width: 17px; height: 17px; flex: none; }
 
+.web-mode-dialog {
+  width: min(380px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 14px 18px 18px;
+  border: 1px solid #3a383d;
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--surface2);
+}
+.web-mode-dialog::backdrop { background: rgb(0 0 0 / 72%); }
+.web-mode-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.web-mode-dialog h2 { font-size: 18px; }
+.web-mode-options { display: grid; gap: 8px; }
+.web-mode-options button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 16px 1fr;
+  gap: 4px 12px;
+  padding: 13px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  color: inherit;
+  background: var(--surface3);
+  font: 15px / 1.4 var(--font-body);
+  text-align: start;
+  cursor: pointer;
+}
+.web-mode-options button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 1px solid #888;
+  border-radius: 50%;
+}
+.web-mode-options button[aria-pressed="true"] { border-color: var(--red); background: var(--red-dim); }
+.web-mode-options button[aria-pressed="true"]::before {
+  border: 4px solid var(--red);
+  background: white;
+}
+.web-mode-options span { grid-column: 2; }
+.web-mode-options span, .web-mode-note {
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.web-mode-dialog .web-mode-note { margin-top: 12px; }
+
 .web-player-frame {
   display: grid;
   min-height: 0;
@@ -266,7 +319,16 @@ select.web-player-control { min-width: 0; font-size: 16px; }
   [data-platform="web"] .web-playback-section { padding-block-start: 8px; }
 
   [data-platform="web"] .web-player-title { display: none; }
-  [data-platform="web"] .web-player-toolbar select { flex: 1 1 80px; }
+  [data-platform="web"] .web-player-toolbar { flex-wrap: wrap; container-type: inline-size; }
+  [data-platform="web"] .web-player-toolbar select { flex: 1 1 102px; }
+  [data-platform="web"] .web-player-mode { padding-inline: 8px; }
+  @container (max-width: 335px) {
+    .web-player-expand span { display: none; }
+  }
+  @container (max-width: 399px) {
+    .web-player-language + .web-player-expand span,
+    .web-provider-player:modal .web-player-expand span { display: none; }
+  }
   [data-platform="web"] .web-player-frame { height: clamp(280px, 72vw, 420px); }
   [data-platform="web"] .web-provider-player:modal .web-player-frame { height: 100%; }
   [data-platform="web"] .progress-mark-row {

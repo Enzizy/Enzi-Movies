@@ -44,6 +44,7 @@ export const STORAGE_KEYS = {
   API_KEY: "apikey",
   UPDATE_SOURCE: "updateSource",
   PLAYER_SOURCE: "playerSource",
+  WEB_PLAYBACK_MODE: "webPlaybackMode",
   HIANIME_DUB_MODE: "hianimeDubMode",
   WATCH_PROGRESS: "progress",
   WATCHED: "watched",

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PlayIcon } from "../components/Icons";
 import { PLAYER_SOURCES } from "../utils/api";
+import { isWeb } from "../utils/platform";
 import { storage, STORAGE_KEYS } from "../utils/storage";
+import { WebPlaybackSettings } from "../web/PlaybackMode";
 import { androidRequest } from "./bridge";
 
 export function AndroidPlayerButton({
@@ -137,6 +139,7 @@ export function AndroidSettings({ apiKey, onChangeApiKey }) {
   return (
     <section className="android-panel">
       <h1>Settings</h1>
+      {isWeb && <WebPlaybackSettings />}
       <div className="android-card">
         <h2>TMDB Read Access Token</h2>
         <button className="android-primary" onClick={onChangeApiKey}>

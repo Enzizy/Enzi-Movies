@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { CloseIcon } from "../components/Icons";
+import { CloseIcon, RatingShieldIcon } from "../components/Icons";
+import { modeLabels, PlaybackModeOptions, usePlaybackMode } from "./PlaybackMode";
 
+const protectedSandbox = "allow-scripts allow-same-origin allow-forms allow-presentation";
 const embedIssues = {
-  vidfast: "VidFast asks for the player’s sandbox to be disabled.",
-  vidnest: "VidNest asks for the player’s sandbox to be disabled.",
   aether: "Aether blocks playback inside another website.",
   vidlove: "Vidlove is currently unavailable. Try VidRift for this title.",
 };
@@ -17,12 +17,19 @@ function ExpandIcon() {
 
 export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChange, language }) {
   const dialogRef = useRef(null);
+  const modeDialogRef = useRef(null);
   const expandRef = useRef(null);
   const sourceRef = useRef(null);
+  const [mode, saveMode] = usePlaybackMode();
   const [expanded, setExpanded] = useState(false);
   const [retryUrl, setRetryUrl] = useState(null);
   const titleId = useId();
-  const embedIssue = embedIssues[sourceId];
+  const modeTitleId = useId();
+  const isProtected = mode === "protected";
+  const needsCompatibility = isProtected && (sourceId === "vidfast" || sourceId === "vidnest");
+  const embedIssue = needsCompatibility
+    ? "This server requests Compatibility mode. You can also try VidRift with protection on."
+    : embedIssues[sourceId];
   const showFallback = Boolean(url && embedIssue && retryUrl !== url);
   const hasVidRift = sources.some((source) => source.id === "vidrift");
 
@@ -43,6 +50,13 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
     focusTarget.focus({ preventScroll: true });
   }
 
+  function changeMode(next) {
+    modeDialogRef.current.close();
+    if (next === mode) return;
+    setRetryUrl(null);
+    saveMode(next);
+  }
+
   return (
     <dialog ref={dialogRef} className="web-provider-player" aria-labelledby={titleId} onCancel={(event) => {
       event.preventDefault();
@@ -57,19 +71,37 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
           }}>
           {sources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
         </select>
-        {language && !showFallback && <button className="web-player-control" type="button" onClick={language.onToggle}
+        <button type="button" className="web-player-control web-player-mode" aria-haspopup="dialog"
+          aria-label={`Playback mode: ${modeLabels[mode]}`} onClick={() => modeDialogRef.current.showModal()}>
+          {isProtected && <RatingShieldIcon size={15} />}
+          {modeLabels[mode]}
+        </button>
+        {language && !showFallback && <button className="web-player-control web-player-language" type="button" onClick={language.onToggle}
           aria-label={language.label}>{language.value}</button>}
         <button className="web-player-control web-player-expand" ref={expandRef} type="button"
+          aria-label={expanded ? "Exit fullscreen" : "Fullscreen"}
           hidden={showFallback && !expanded} onClick={() => setFullscreen(!expanded)}>
           {expanded ? <CloseIcon /> : <ExpandIcon />}
-          {expanded ? "Exit fullscreen" : "Fullscreen"}
+          <span>{expanded ? "Exit fullscreen" : "Fullscreen"}</span>
         </button>
       </header>
+      <dialog className="web-mode-dialog" ref={modeDialogRef} aria-labelledby={modeTitleId}
+        onCancel={(event) => event.stopPropagation()}>
+        <header>
+          <h2 id={modeTitleId}>Playback mode</h2>
+          <button type="button" className="web-player-control" aria-label="Close playback modes"
+            onClick={() => modeDialogRef.current.close()}><CloseIcon /></button>
+        </header>
+        <PlaybackModeOptions mode={mode} onChange={changeMode} />
+        <p className="web-mode-note">Changing modes reloads the player and saves your choice for all titles on this device.</p>
+      </dialog>
       <div className="web-player-frame">
         {showFallback ? (
           <div className="web-player-fallback">
             <p role="status">{embedIssue}</p>
             <div className="web-player-fallback-actions">
+              {needsCompatibility && <button type="button" className="web-player-control web-player-fallback-primary"
+                onClick={() => modeDialogRef.current.showModal()}>Change mode</button>}
               {hasVidRift && <button className="web-player-control web-player-fallback-primary" type="button"
                 onClick={() => onSourceChange("vidrift")}>Use VidRift</button>}
               <button className="web-player-control" type="button" onClick={() => setRetryUrl(url)}>
@@ -79,10 +111,10 @@ export function WebProviderPlayer({ url, title, sources, sourceId, onSourceChang
           </div>
         ) : url ? (
           <iframe
-            key={url}
+            key={`${mode}:${url}`}
             src={url}
             title={`${title} player`}
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            sandbox={isProtected ? protectedSandbox : undefined}
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
             allowFullScreen
           />
